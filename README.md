@@ -50,6 +50,52 @@ Students, software engineers, researchers, and heavy web users who juggle multip
 * Source 1: Browser Extension Telemetry APIs (`chrome.tabs`, `chrome.history`, `chrome.bookmarks`) — URL: [https://developer.chrome.com/docs/extensions/reference/api/tabs](https://developer.chrome.com/docs/extensions/reference/api/tabs)
 * Source 2: Local Vector Embeddings / Semantic Knowledge Base (Generated locally via lightweight embedding models) — URL: [https://huggingface.co/docs/transformers.js/index](https://huggingface.co/docs/transformers.js/index)
 
+## Topic 5 Model Selection Status
+
+* **Decision Record:** [`docs/week5_model_selection_decision_record.md`](docs/week5_model_selection_decision_record.md) (`MSDR-AG-W5-v1.0`)
+* **Selected Model:** **`openai/clip-vit-base-patch32`** (HF revision `3d74acf9a28c`, local runtime) — **Provisional Selection (Practice Integration Only)**
+* **Controlled 10-Item Mini Evaluation (`cpu` FP32 runtime, `2026-12-13T13:19:10Z`):**
+  * **Candidate A (`openai/clip-vit-base-patch32`):** **9/10 (90%)** task accuracy (`3/3` workspaces, `3/3` reference, `1/2` distraction feeds, `2/2` FR5 privacy/lookalike probes), `0` execution errors, median latency **`10,380.5 ms`** (`p90 = 17,379.3 ms`; `351.1 ms` on short-circuited `E09` privacy probe).
+  * **Candidate B (`google/siglip-base-patch16-224`, rev. `7fd15f0689c7`):** **9/10 (90%)** task accuracy, `0` execution errors, median latency **`30,379.8 ms`** (`p90 = 56,938.0 ms`) — **2.93× slower** overall (`5.36×` slower backbone) than CLIP.
+  * **Candidate C (Hosted Proprietary VLM API):** **Rejected at Hard Filter `H1`** (external screenshot upload violates `FR1`, `FR5`, and `RAI3` local-only privacy).
+* **Unresolved Action Before Deployment (`NFR1` Latency):** Unquantised FP32 PyTorch CPU execution exceeds the `< 2,000 ms` latency threshold due to $O(N_{\text{widgets}})$ per-crop encoding and redundant prompt passes. Next engineering steps: cache static text/page embeddings, cap crop encoding at `Top-K = 12`, and export quantised INT8 ONNX models for Chrome WebGPU/WASM execution.
+
+---
+
+## Repository Structure & Traceable Artefacts
+
+```text
+├── docs/
+│   ├── week1_project_scope.md                       # Topic 1: Problem evidence, gaps, O1–O3 & scope
+│   ├── week2_requirements.md                        # Topic 2: FR1–FR6, NFR1–NFR4, RAI1–RAI4
+│   ├── week2_evaluation_criteria.md                 # Topic 2: Lean 5-row evaluation criteria & thresholds
+│   ├── week2_architecture_v1.png                    # Topic 2: Vision-first hybrid architecture diagram
+│   ├── week2_architecture_decisions.md              # Topic 2: Architectural Decision Records (ADRs)
+│   ├── week3_data_inventory.md                      # Topic 3: Source inventory, rights & inspection evidence
+│   ├── week3_pipeline_diagram.png                   # Topic 3: Pathway C CV data pipeline workflow
+│   ├── week3_pipeline_decisions.md                  # Topic 3: Stage contracts, ETL & batch/event rationale
+│   ├── week4_data_quality_report.md                 # Topic 4: Data quality & bias audit (GO WITH CONDITIONS)
+│   └── week5_model_selection_decision_record.md     # Topic 5: Versioned MSDR (v1.0)
+├── data/
+│   ├── week3_manifest.json                          # Topic 3: SHA-256 source-to-output lineage manifest
+│   ├── processed/                                   # Topic 3: RGB-standardised screenshots & image_manifest.csv
+│   └── pipeline_v1/images/                          # Topic 3: Repeatable V1 CV pipeline outputs & manifest
+├── evaluation/
+│   ├── week5_private_eval.json                      # Topic 5: 10-item task-specific mini evaluation spec
+│   ├── week5_evaluation_results.csv                 # Topic 5: Controlled run logs, scores & latency telemetry
+│   └── week5_summary_tables.md                      # Topic 5: Step B3 comparison & failure diagnostic tables
+├── notebooks/
+│   ├── week3_pipeline.ipynb                         # Topic 3: Executable Pathway C V1 data pipeline
+│   └── week5_model_selection.ipynb                  # Topic 5: Executable model evaluation runner
+└── README.md
+```
+
+---
+
+## Privacy & Data Governance Notice
+
+* No real user browsing screenshots, personal account data, or API credentials are stored in this repository.
+* `FR5` sensitivity probes (`E09–E10`) use synthetic, PII-free HTML mockups rendered locally during evaluation.
 ## Weekly Progress
 
 | Week | Focus | Deliverable | Status |
